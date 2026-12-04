@@ -1,0 +1,28 @@
+# OCaml compiler artifacts
+*.cmi
+*.cmo
+*.cmx
+*.cmxa
+*.cma
+*.o
+*.a
+*.annot
+*.byte
+*.native
+_build/
+
+# Generated lexer and parser sources
+/lexer.ml
+/parser.ml
+/parser.mli
+
+# Executables built by the Makefile
+/test_decoupe
+/test_parser
+
+# Editor and operating-system temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
