@@ -16,10 +16,6 @@ _build/
 /parser.ml
 /parser.mli
 
-# Executables built by the Makefile
-/test_decoupe
-/test_parser
-
 # Editor and operating-system temporary files
 .DS_Store
 Thumbs.db
