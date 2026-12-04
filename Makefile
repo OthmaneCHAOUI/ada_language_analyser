@@ -1,4 +1,4 @@
-all: usage
+all:
 
 %.cmi: %.mli
 	ocamlc -c $<
@@ -9,26 +9,22 @@ all: usage
 lexer.ml: lexer.mll
 	ocamllex $<
 
-test_decoupe: lexer.cmo test_decoupe.cmo
+test_decoupe: lexer.cmo
 	ocamlc -o $@ $^
 
 parser.ml: parser.mly
 	ocamlyacc $<
 
 parser.cmo: ast.cmi parser.cmi
+	ocamlc -c $<
 
 parser.cmi: parser.mli ast.cmo
 	ocamlc -c $<
 
-test_parser: ast.cmo parser.cmo lexer.cmo test_parser.cmo
+test_parser: ast.cmo parser.cmo lexer.cmo
 	ocamlc -o $@ $^
 
-usage:
-	@echo "Taper make test_decoupe ou make test_parser"
-
 clean:
-	-rm lexer.ml parser.ml parser.mli *.cmo *.cmi test_decoupe test_parser
+	-rm lexer.ml parser.ml parser.mli *.cmo *.cmi
 
 ast.cmo: ast.cmi
-test_decoupe.cmo : lexer.cmo
-test_parser.cmo : parser.cmi lexer.cmo ast.cmi
