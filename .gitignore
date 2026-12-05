@@ -1,25 +1,12 @@
 # OCaml compiler artifacts
-*.cmi
-*.cmo
-*.cmx
-*.cmxa
-*.cma
-*.o
-*.a
-*.annot
-*.byte
-*.native
-_build/
+src/*.cmi
+src/*.cmo
+src/*.cmx
+src/*.cmxa
+src/*.cma
 bin/*
 
-# Generated lexer and parser sources
-/lexer.ml
-/parser.ml
-/parser.mli
-
-# Editor and operating-system temporary files
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
-*~
+# Generated lexer and parser files
+src/lexer.ml
+src/parser.ml
+src/parser.mli
