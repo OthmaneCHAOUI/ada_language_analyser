@@ -1,30 +1,70 @@
-all:
+BINDIR = bin
+SRCDIR = src
+EXEC = $(BINDIR)/exec
 
-%.cmi: %.mli
-	ocamlc -c $<
+OCAMLC = ocamlc
+OCAMLLEX = ocamllex
+OCAMLYACC = ocamlyacc
 
-%.cmo: %.ml
-	ocamlc -c $<
+.PHONY: all clean build run test types
 
-lexer.ml: lexer.mll
-	ocamllex $<
-
-test_decoupe: lexer.cmo
-	ocamlc -o $@ $^
-
-parser.ml: parser.mly
-	ocamlyacc $<
-
-parser.cmo: ast.cmi parser.cmi
-	ocamlc -c $<
-
-parser.cmi: parser.mli ast.cmo
-	ocamlc -c $<
-
-test_parser: ast.cmo parser.cmo lexer.cmo
-	ocamlc -o $@ $^
+all: build run
 
 clean:
-	-rm lexer.ml parser.ml parser.mli *.cmo *.cmi
+	rm -f $(EXEC) $(SRCDIR)/*.cmo $(SRCDIR)/*.cmi $(SRCDIR)/lexer.ml $(SRCDIR)/parser.ml $(SRCDIR)/parser.mli
+	@echo "Clean complete."
 
-ast.cmo: ast.cmi
+types: $(SRCDIR)/parser.ml $(SRCDIR)/lexer.ml
+	@echo "Types:"
+	$(OCAMLC) -i $(SRCDIR)/ast.ml
+	$(OCAMLC) -i $(SRCDIR)/parser.ml
+	$(OCAMLC) -i $(SRCDIR)/lexer.ml
+	$(OCAMLC) -i $(SRCDIR)/main.ml
+
+build: $(EXEC)
+	@echo "Build complete."
+
+run: build
+	$(EXEC)
+	@echo "Run complete."
+
+test: build
+	@set -e; \
+	for file in test/OK/*.ada test/OK/*.ADA; do \
+		[ -f "$$file" ] || continue; \
+		$(EXEC) < "$$file"; \
+	done
+	@set -e; \
+	for file in test/KO/*.ada test/KO/*.ADA; do \
+		[ -f "$$file" ] || continue; \
+		if $(EXEC) < "$$file"; then \
+			echo "Unexpected success: $$file" >&2; \
+			exit 1; \
+		fi; \
+	done
+	@echo "Test complete."
+
+$(BINDIR):
+	mkdir -p $@
+
+$(SRCDIR)/ast.cmo: $(SRCDIR)/ast.ml
+	$(OCAMLC) -c $<
+
+$(SRCDIR)/parser.ml: $(SRCDIR)/parser.mly
+	$(OCAMLYACC) -b $(SRCDIR)/parser $<
+	rm -f $(SRCDIR)/parser.mli
+
+$(SRCDIR)/parser.cmo: $(SRCDIR)/parser.ml $(SRCDIR)/ast.cmo
+	$(OCAMLC) -c $<
+
+$(SRCDIR)/lexer.ml: $(SRCDIR)/lexer.mll
+	$(OCAMLLEX) -o $@ $<
+
+$(SRCDIR)/lexer.cmo: $(SRCDIR)/lexer.ml $(SRCDIR)/parser.cmo
+	$(OCAMLC) -c $<
+
+$(SRCDIR)/main.cmo: $(SRCDIR)/main.ml $(SRCDIR)/ast.cmo $(SRCDIR)/parser.cmo $(SRCDIR)/lexer.cmo
+	$(OCAMLC) -c $<
+
+$(EXEC): $(BINDIR) $(SRCDIR)/ast.cmo $(SRCDIR)/parser.cmo $(SRCDIR)/lexer.cmo $(SRCDIR)/main.cmo
+	$(OCAMLC) -o $@ $(SRCDIR)/ast.cmo $(SRCDIR)/parser.cmo $(SRCDIR)/lexer.cmo $(SRCDIR)/main.cmo
